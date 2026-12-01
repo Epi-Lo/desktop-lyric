@@ -448,6 +448,8 @@ public partial class MainWindow : Window
             _loggedFirstPaint = false;
             LoadTrackOffset();
             _lyrics.Cancel();
+            // old song lines still in _lines, the 100ms sync keep painting them while new one searching
+            SetLines([]);
             TxtCurrent.Text = "searching...";
             TxtTrans.Text = "";
             TxtPrev.Text = "";
