@@ -258,16 +258,25 @@ public partial class OverlayWindow : Window
         try { DragMove(); } catch { }
     }
 
+    private bool _barOpen;
+
     private void OnMouseEnter(object sender, MouseEventArgs e)
     {
-        var anim = new DoubleAnimation(1, TimeSpan.FromMilliseconds(150));
-        ControlBar.BeginAnimation(OpacityProperty, anim);
+        BtnFold.Visibility = Visibility.Visible;
     }
 
     private void OnMouseLeave(object sender, MouseEventArgs e)
     {
-        var anim = new DoubleAnimation(0.55, TimeSpan.FromMilliseconds(150));
-        ControlBar.BeginAnimation(OpacityProperty, anim);
+        // bar open = user still using it, keep the arrow so can fold it back
+        if (!_barOpen) BtnFold.Visibility = Visibility.Hidden;
+    }
+
+    private void OnFoldClick(object sender, RoutedEventArgs e)
+    {
+        _barOpen = !_barOpen;
+        ControlBar.Visibility = _barOpen ? Visibility.Visible : Visibility.Collapsed;
+        // flip the arrow, down = can open, up = can fold
+        FoldArrow.RenderTransform = new ScaleTransform(1, _barOpen ? -1 : 1);
     }
 
     private void NudgeOriginal(double delta)

@@ -82,9 +82,24 @@
                                      Foreground="{DynamicResource OverlayNext}" MinHeight="0"/>
             </Grid>
 
-            <!-- control bar (hidden until hover) -->
-            <Border Grid.Row="2" x:Name="ControlBar" Opacity="0.55"
-                    CornerRadius="10" Background="{DynamicResource OverlayBar}" Margin="8,0,8,4"
+            <!-- control bar folded behind a small arrow. before it always showed at 55%, cover the game abit -->
+            <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <Button Grid.Column="1" x:Name="BtnFold" Click="OnFoldClick" Style="{x:Null}"
+                    Visibility="Hidden" ToolTip="展開／收起掣"
+                    Background="{DynamicResource OverlayBar}" Foreground="{DynamicResource OverlayButton}"
+                    BorderThickness="0" Cursor="Hand" Width="30" Height="22" Margin="2,0,8,4"
+                    VerticalAlignment="Bottom">
+                <Path x:Name="FoldArrow" Data="M0,0 L4,4 L8,0" Stretch="None"
+                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                      StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                      StrokeLineJoin="Round" RenderTransformOrigin="0.5,0.5"/>
+            </Button>
+            <Border Grid.Column="0" x:Name="ControlBar" Visibility="Collapsed"
+                    CornerRadius="10" Background="{DynamicResource OverlayBar}" Margin="8,0,0,4"
                     Padding="8,3">
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                     <Button Content="−" Style="{x:Null}"
@@ -178,6 +193,7 @@
                             Width="24" Height="24"/>
                 </StackPanel>
             </Border>
+            </Grid>
         </Grid>
     </Grid>
 </Window>
