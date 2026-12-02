@@ -29,6 +29,13 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="/Themes/Classic.xaml"/>
             </ResourceDictionary.MergedDictionaries>
+            <!-- 17 buttons in one row too hard to find, split into 4 little groups -->
+            <Style x:Key="BarGroup" TargetType="Border">
+                <Setter Property="Background" Value="{DynamicResource OverlayGroup}"/>
+                <Setter Property="CornerRadius" Value="8"/>
+                <Setter Property="Padding" Value="2,0"/>
+                <Setter Property="Margin" Value="0,0,6,0"/>
+            </Style>
         </ResourceDictionary>
     </Window.Resources>
 
@@ -102,95 +109,111 @@
                     CornerRadius="10" Background="{DynamicResource OverlayBar}" Margin="8,0,0,4"
                     Padding="8,3">
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                    <Button Content="−" Style="{x:Null}"
-                            PreviewMouseLeftButtonDown="OnOffsetLaterDown"
-                            PreviewMouseLeftButtonUp="OnOffsetHoldUp"
-                            LostMouseCapture="OnOffsetHoldUp"
-                            ToolTip="歌詞早咗：延遲顯示。撳一下 0.05s，長按加快（最多 ±5 分鐘）"
-                            Background="Transparent" Foreground="{DynamicResource OverlayButton}"
-                            BorderThickness="0" FontSize="13" Cursor="Hand"
-                            Width="24" Height="24" Margin="0,0,0,0"/>
-                    <Button x:Name="BtnOffset" Content="±0.00s" Click="OnOffsetReset" Style="{x:Null}"
-                            ToolTip="重設呢首歌嘅時機微調"
-                            Background="Transparent" Foreground="{DynamicResource OverlayButton}"
-                            BorderThickness="0" FontSize="11" Cursor="Hand"
-                            MinWidth="88" Height="24" Margin="0,0,0,0" Padding="2,0"/>
-                    <Button Content="＋" Style="{x:Null}"
-                            PreviewMouseLeftButtonDown="OnOffsetEarlierDown"
-                            PreviewMouseLeftButtonUp="OnOffsetHoldUp"
-                            LostMouseCapture="OnOffsetHoldUp"
-                            ToolTip="歌詞遲咗：提早顯示。撳一下 0.05s，長按加快（最多 ±5 分鐘）"
-                            Background="Transparent" Foreground="{DynamicResource OverlayButton}"
-                            BorderThickness="0" FontSize="13" Cursor="Hand"
-                            Width="24" Height="24" Margin="0,0,2,0"/>
-                    <Button Content="調" Click="OnTimingEditor" Style="{x:Null}"
-                            ToolTip="時機編輯：偏移＋快慢＋改詞＋停留（Live 版）"
-                            Background="Transparent" Foreground="{DynamicResource OverlayButton}"
-                            BorderThickness="0" FontSize="11" Cursor="Hand"
-                            Width="24" Height="24" Margin="0,0,6,0"/>
-                    <Button Content="原−" Click="OnOriginalSmaller" Style="{x:Null}"
-                            ToolTip="原文細啲（日文行）"
-                            Background="Transparent" Foreground="{DynamicResource OverlayButton}"
-                            BorderThickness="0" FontSize="10" Cursor="Hand"
-                            Width="28" Height="24" Margin="0,0,0,0"/>
-                    <Button Content="原+" Click="OnOriginalLarger" Style="{x:Null}"
-                            ToolTip="原文大啲（日文行）"
-                            Background="Transparent" Foreground="{DynamicResource OverlayButton}"
-                            BorderThickness="0" FontSize="10" Cursor="Hand"
-                            Width="28" Height="24" Margin="0,0,4,0"/>
-                    <Button Content="譯−" Click="OnTransSmaller" Style="{x:Null}"
-                            ToolTip="譯文細啲（中文行）"
-                            Background="Transparent" Foreground="{DynamicResource OverlayButton}"
-                            BorderThickness="0" FontSize="10" Cursor="Hand"
-                            Width="28" Height="24" Margin="0,0,0,0"/>
-                    <Button Content="譯+" Click="OnTransLarger" Style="{x:Null}"
-                            ToolTip="譯文大啲（中文行）"
-                            Background="Transparent" Foreground="{DynamicResource OverlayButton}"
-                            BorderThickness="0" FontSize="10" Cursor="Hand"
-                            Width="28" Height="24" Margin="0,0,4,0"/>
-                    <Button Content="A−" Click="OnFontSmaller" Style="{x:Null}"
-                            ToolTip="成個字幕窗細啲"
-                            Background="Transparent" Foreground="{DynamicResource OverlayButton}"
-                            BorderThickness="0" FontSize="11" Cursor="Hand"
-                            Width="28" Height="24" Margin="0,0,2,0"/>
-                    <Button Content="A+" Click="OnFontLarger" Style="{x:Null}"
-                            ToolTip="成個字幕窗大啲"
-                            Background="Transparent" Foreground="{DynamicResource OverlayButton}"
-                            BorderThickness="0" FontSize="11" Cursor="Hand"
-                            Width="28" Height="24" Margin="0,0,2,0"/>
-                    <Button x:Name="BtnTrad" Content="繁" Click="OnToggleTrad" Style="{x:Null}"
-                            Background="Transparent" Foreground="{DynamicResource OverlayButton}"
-                            BorderThickness="0" FontSize="11" Cursor="Hand"
-                            Width="28" Height="24" Margin="0,0,2,0"/>
-                    <Button x:Name="BtnTopmost" Content="頂" Click="OnToggleTopmost" Style="{x:Null}"
-                            ToolTip="置頂／取消置頂"
-                            Background="Transparent" Foreground="{DynamicResource OverlayButton}"
-                            BorderThickness="0" FontSize="11" Cursor="Hand"
-                            Width="24" Height="24" Margin="0,0,2,0"/>
-                    <Button x:Name="BtnLock" Content="鎖" Click="OnToggleLock" Style="{x:Null}"
-                            ToolTip="鎖定而家呢首歌詞。播放器換歌／YouTube 預覽都唔會改。再撳解除。"
-                            Background="Transparent" Foreground="{DynamicResource OverlayButton}"
-                            BorderThickness="0" FontSize="11" Cursor="Hand"
-                            Width="24" Height="24" Margin="0,0,2,0"/>
-                    <Button Content="選" Click="OnPickSong" Style="{x:Null}"
-                            ToolTip="同名歌揀正確版本"
-                            Background="Transparent" Foreground="{DynamicResource OverlayButton}"
-                            BorderThickness="0" FontSize="11" Cursor="Hand"
-                            Width="24" Height="24" Margin="0,0,2,0"/>
-                    <Button Content="全" Click="OnFullscreen" Style="{x:Null}"
-                            ToolTip="全屏：專輯版面／全幕歌詞"
-                            Background="Transparent" Foreground="{DynamicResource OverlayButton}"
-                            BorderThickness="0" FontSize="11" Cursor="Hand"
-                            Width="24" Height="24" Margin="0,0,2,0"/>
-                    <Button Content="主" Click="OnShowMain" Style="{x:Null}"
-                            ToolTip="顯示主視窗"
-                            Background="Transparent" Foreground="{DynamicResource OverlayButton}"
-                            BorderThickness="0" FontSize="11" Cursor="Hand"
-                            Width="24" Height="24" Margin="0,0,2,0"/>
-                    <Button Content="✕" Click="OnClose" Style="{x:Null}"
-                            Background="Transparent" Foreground="{DynamicResource OverlayClose}"
-                            BorderThickness="0" FontSize="10" Cursor="Hand"
-                            Width="24" Height="24"/>
+                    <Border Style="{StaticResource BarGroup}" AutomationProperties.Name="歌詞時間">
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="−" Style="{x:Null}"
+                                    PreviewMouseLeftButtonDown="OnOffsetLaterDown"
+                                    PreviewMouseLeftButtonUp="OnOffsetHoldUp"
+                                    LostMouseCapture="OnOffsetHoldUp"
+                                    ToolTip="歌詞早咗：延遲顯示。撳一下 0.05s，長按加快（最多 ±5 分鐘）"
+                                    Background="Transparent" Foreground="{DynamicResource OverlayButton}"
+                                    BorderThickness="0" FontSize="13" Cursor="Hand"
+                                    Width="24" Height="24" Margin="0,0,0,0"/>
+                            <Button x:Name="BtnOffset" Content="±0.00s" Click="OnOffsetReset" Style="{x:Null}"
+                                    ToolTip="重設呢首歌嘅時機微調"
+                                    Background="Transparent" Foreground="{DynamicResource OverlayButton}"
+                                    BorderThickness="0" FontSize="11" Cursor="Hand"
+                                    MinWidth="88" Height="24" Margin="0,0,0,0" Padding="2,0"/>
+                            <Button Content="＋" Style="{x:Null}"
+                                    PreviewMouseLeftButtonDown="OnOffsetEarlierDown"
+                                    PreviewMouseLeftButtonUp="OnOffsetHoldUp"
+                                    LostMouseCapture="OnOffsetHoldUp"
+                                    ToolTip="歌詞遲咗：提早顯示。撳一下 0.05s，長按加快（最多 ±5 分鐘）"
+                                    Background="Transparent" Foreground="{DynamicResource OverlayButton}"
+                                    BorderThickness="0" FontSize="13" Cursor="Hand"
+                                    Width="24" Height="24" Margin="0,0,2,0"/>
+                            <Button Content="調" Click="OnTimingEditor" Style="{x:Null}"
+                                    ToolTip="時機編輯：偏移＋快慢＋改詞＋停留（Live 版）"
+                                    Background="Transparent" Foreground="{DynamicResource OverlayButton}"
+                                    BorderThickness="0" FontSize="11" Cursor="Hand"
+                                    Width="24" Height="24" Margin="0,0,6,0"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource BarGroup}" AutomationProperties.Name="字級">
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="原−" Click="OnOriginalSmaller" Style="{x:Null}"
+                                    ToolTip="原文細啲（日文行）"
+                                    Background="Transparent" Foreground="{DynamicResource OverlayButton}"
+                                    BorderThickness="0" FontSize="10" Cursor="Hand"
+                                    Width="28" Height="24" Margin="0,0,0,0"/>
+                            <Button Content="原+" Click="OnOriginalLarger" Style="{x:Null}"
+                                    ToolTip="原文大啲（日文行）"
+                                    Background="Transparent" Foreground="{DynamicResource OverlayButton}"
+                                    BorderThickness="0" FontSize="10" Cursor="Hand"
+                                    Width="28" Height="24" Margin="0,0,4,0"/>
+                            <Button Content="譯−" Click="OnTransSmaller" Style="{x:Null}"
+                                    ToolTip="譯文細啲（中文行）"
+                                    Background="Transparent" Foreground="{DynamicResource OverlayButton}"
+                                    BorderThickness="0" FontSize="10" Cursor="Hand"
+                                    Width="28" Height="24" Margin="0,0,0,0"/>
+                            <Button Content="譯+" Click="OnTransLarger" Style="{x:Null}"
+                                    ToolTip="譯文大啲（中文行）"
+                                    Background="Transparent" Foreground="{DynamicResource OverlayButton}"
+                                    BorderThickness="0" FontSize="10" Cursor="Hand"
+                                    Width="28" Height="24" Margin="0,0,4,0"/>
+                            <Button Content="A−" Click="OnFontSmaller" Style="{x:Null}"
+                                    ToolTip="成個字幕窗細啲"
+                                    Background="Transparent" Foreground="{DynamicResource OverlayButton}"
+                                    BorderThickness="0" FontSize="11" Cursor="Hand"
+                                    Width="28" Height="24" Margin="0,0,2,0"/>
+                            <Button Content="A+" Click="OnFontLarger" Style="{x:Null}"
+                                    ToolTip="成個字幕窗大啲"
+                                    Background="Transparent" Foreground="{DynamicResource OverlayButton}"
+                                    BorderThickness="0" FontSize="11" Cursor="Hand"
+                                    Width="28" Height="24" Margin="0,0,2,0"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource BarGroup}" AutomationProperties.Name="開關">
+                        <StackPanel Orientation="Horizontal">
+                            <Button x:Name="BtnTrad" Content="繁" Click="OnToggleTrad" Style="{x:Null}"
+                                    Background="Transparent" Foreground="{DynamicResource OverlayButton}"
+                                    BorderThickness="0" FontSize="11" Cursor="Hand"
+                                    Width="28" Height="24" Margin="0,0,2,0"/>
+                            <Button x:Name="BtnTopmost" Content="頂" Click="OnToggleTopmost" Style="{x:Null}"
+                                    ToolTip="置頂／取消置頂"
+                                    Background="Transparent" Foreground="{DynamicResource OverlayButton}"
+                                    BorderThickness="0" FontSize="11" Cursor="Hand"
+                                    Width="24" Height="24" Margin="0,0,2,0"/>
+                            <Button x:Name="BtnLock" Content="鎖" Click="OnToggleLock" Style="{x:Null}"
+                                    ToolTip="鎖定而家呢首歌詞。播放器換歌／YouTube 預覽都唔會改。再撳解除。"
+                                    Background="Transparent" Foreground="{DynamicResource OverlayButton}"
+                                    BorderThickness="0" FontSize="11" Cursor="Hand"
+                                    Width="24" Height="24" Margin="0,0,2,0"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource BarGroup}" AutomationProperties.Name="其他">
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="選" Click="OnPickSong" Style="{x:Null}"
+                                    ToolTip="同名歌揀正確版本"
+                                    Background="Transparent" Foreground="{DynamicResource OverlayButton}"
+                                    BorderThickness="0" FontSize="11" Cursor="Hand"
+                                    Width="24" Height="24" Margin="0,0,2,0"/>
+                            <Button Content="全" Click="OnFullscreen" Style="{x:Null}"
+                                    ToolTip="全屏：專輯版面／全幕歌詞"
+                                    Background="Transparent" Foreground="{DynamicResource OverlayButton}"
+                                    BorderThickness="0" FontSize="11" Cursor="Hand"
+                                    Width="24" Height="24" Margin="0,0,2,0"/>
+                            <Button Content="主" Click="OnShowMain" Style="{x:Null}"
+                                    ToolTip="顯示主視窗"
+                                    Background="Transparent" Foreground="{DynamicResource OverlayButton}"
+                                    BorderThickness="0" FontSize="11" Cursor="Hand"
+                                    Width="24" Height="24" Margin="0,0,2,0"/>
+                            <Button Content="✕" Click="OnClose" Style="{x:Null}"
+                                    Background="Transparent" Foreground="{DynamicResource OverlayClose}"
+                                    BorderThickness="0" FontSize="10" Cursor="Hand"
+                                    Width="24" Height="24"/>
+                        </StackPanel>
+                    </Border>
                 </StackPanel>
             </Border>
             </Grid>

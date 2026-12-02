@@ -49,6 +49,7 @@
     <SolidColorBrush x:Key="OverlayTrans" Color="#C8DDE8"/>
     <SolidColorBrush x:Key="OverlayNext" Color="#70A0B0C0"/>
     <SolidColorBrush x:Key="OverlayBar" Color="#10FFFFFF"/>
+    <SolidColorBrush x:Key="OverlayGroup" Color="#12FFFFFF"/>
     <SolidColorBrush x:Key="OverlayButton" Color="#90FFFFFF"/>
     <SolidColorBrush x:Key="OverlayClose" Color="#60FFFFFF"/>
     <SolidColorBrush x:Key="OverlayOn" Color="#00d4ff"/>
