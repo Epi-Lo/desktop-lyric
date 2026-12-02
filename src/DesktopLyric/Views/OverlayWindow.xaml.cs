@@ -170,6 +170,7 @@ public partial class OverlayWindow : Window
         var plate = Math.Clamp(_settings.OverlayOpacity / 100.0, 0.35, 1);
         RimBorder.Opacity = plate;
         BgBorder.Opacity = plate;
+        StripBg.Opacity = plate;
     }
 
     private void ApplyTradButton()
@@ -274,9 +275,35 @@ public partial class OverlayWindow : Window
     private void OnFoldClick(object sender, RoutedEventArgs e)
     {
         _barOpen = !_barOpen;
-        ControlBar.Visibility = _barOpen ? Visibility.Visible : Visibility.Collapsed;
+        BarStrip.Visibility = _barOpen ? Visibility.Visible : Visibility.Collapsed;
+        ResizeForStrip(_barOpen ? BarStrip.Height : -BarStrip.Height);
         // flip the arrow, down = can open, up = can fold
         FoldArrow.RenderTransform = new ScaleTransform(1, _barOpen ? -1 : 1);
+    }
+
+    private bool _liftedForStrip;
+
+    // window grow / shrink by the strip so the lyrics part keep the same size.
+    // overlay often sit at the bottom of the screen, there the strip would hang off, so lift it up instead
+    private void ResizeForStrip(double delta)
+    {
+        _applyingSize = true;
+        try
+        {
+            Height = Math.Clamp(Height + delta, MinHeight, MaxHeight);
+            if (delta > 0 && Top + Height > SystemParameters.WorkArea.Bottom)
+            {
+                Top -= delta;
+                _liftedForStrip = true;
+            }
+            else if (delta < 0 && _liftedForStrip)
+            {
+                Top -= delta;
+                _liftedForStrip = false;
+            }
+        }
+        catch (Exception ex) { ErrorLog.Write(ex); }
+        finally { _applyingSize = false; }
     }
 
     private void NudgeOriginal(double delta)

@@ -40,6 +40,10 @@
     </Window.Resources>
 
     <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
         <!-- bg. No DropShadowEffect: layered window + Effect + 10Hz karaoke
              has been taking down wpfgfx with no dump. -->
         <Border x:Name="RimBorder" CornerRadius="16" Margin="2" Background="{DynamicResource OverlayRim}" IsHitTestVisible="False"/>
@@ -90,23 +94,23 @@
             </Grid>
 
             <!-- control bar folded behind a small arrow. before it always showed at 55%, cover the game abit -->
-            <Grid Grid.Row="2">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="Auto"/>
-            </Grid.ColumnDefinitions>
-            <Button Grid.Column="1" x:Name="BtnFold" Click="OnFoldClick" Style="{x:Null}"
-                    Visibility="Hidden" ToolTip="展開／收起掣"
+            <Button Grid.Row="2" x:Name="BtnFold" Click="OnFoldClick" Style="{x:Null}"
+                    Visibility="Hidden" ToolTip="展開／收起掣" HorizontalAlignment="Right"
                     Background="{DynamicResource OverlayBar}" Foreground="{DynamicResource OverlayButton}"
-                    BorderThickness="0" Cursor="Hand" Width="30" Height="22" Margin="2,0,8,4"
-                    VerticalAlignment="Bottom">
+                    BorderThickness="0" Cursor="Hand" Width="30" Height="22" Margin="2,0,8,4">
                 <Path x:Name="FoldArrow" Data="M0,0 L4,4 L8,0" Stretch="None"
                       Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
                       StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                       StrokeLineJoin="Round" RenderTransformOrigin="0.5,0.5"/>
             </Button>
-            <Border Grid.Column="0" x:Name="ControlBar" Visibility="Collapsed"
-                    CornerRadius="10" Background="{DynamicResource OverlayBar}" Margin="8,0,0,4"
+        </Grid>
+
+        <!-- bar slides out under the plate, so it never sits on top of the lyrics -->
+        <Grid Grid.Row="1" x:Name="BarStrip" Visibility="Collapsed" Height="44" Margin="6,0,6,2">
+            <Border x:Name="StripBg" CornerRadius="0,0,12,12" Background="{DynamicResource OverlayStrip}"
+                    BorderThickness="{DynamicResource OverlayEdgeWidth}" BorderBrush="{DynamicResource OverlayEdge}"/>
+            <Border x:Name="ControlBar"
+                    CornerRadius="10" Background="{DynamicResource OverlayBar}" Margin="8,4,8,6"
                     Padding="8,3">
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                     <Border Style="{StaticResource BarGroup}" AutomationProperties.Name="歌詞時間">
@@ -216,7 +220,6 @@
                     </Border>
                 </StackPanel>
             </Border>
-            </Grid>
         </Grid>
     </Grid>
 </Window>
