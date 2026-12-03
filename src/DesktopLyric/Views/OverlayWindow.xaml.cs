@@ -260,25 +260,56 @@ public partial class OverlayWindow : Window
     }
 
     private bool _barOpen;
+    private DispatcherTimer? _foldTimer;
+
+    // mouse gone this long = done with the buttons, fold so the game / novel is clear again
+    private static readonly TimeSpan AutoFoldDelay = TimeSpan.FromSeconds(3);
 
     private void OnMouseEnter(object sender, MouseEventArgs e)
     {
+        _foldTimer?.Stop();
         BtnFold.Visibility = Visibility.Visible;
     }
 
     private void OnMouseLeave(object sender, MouseEventArgs e)
     {
-        // bar open = user still using it, keep the arrow so can fold it back
-        if (!_barOpen) BtnFold.Visibility = Visibility.Hidden;
+        if (!_barOpen)
+        {
+            BtnFold.Visibility = Visibility.Hidden;
+            return;
+        }
+
+        // bar open = maybe still using it, wait abit before folding
+        if (_foldTimer == null)
+        {
+            _foldTimer = new DispatcherTimer { Interval = AutoFoldDelay };
+            _foldTimer.Tick += (_, _) => AutoFold();
+        }
+        _foldTimer.Stop();
+        _foldTimer.Start();
+    }
+
+    private void AutoFold()
+    {
+        _foldTimer?.Stop();
+        if (!_barOpen || IsMouseOver) return;
+        SetBarOpen(false);
+        BtnFold.Visibility = Visibility.Hidden;
     }
 
     private void OnFoldClick(object sender, RoutedEventArgs e)
     {
-        _barOpen = !_barOpen;
-        BarStrip.Visibility = _barOpen ? Visibility.Visible : Visibility.Collapsed;
-        ResizeForStrip(_barOpen ? BarStrip.Height : -BarStrip.Height);
+        SetBarOpen(!_barOpen);
+    }
+
+    private void SetBarOpen(bool open)
+    {
+        if (open == _barOpen) return;
+        _barOpen = open;
+        BarStrip.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
+        ResizeForStrip(open ? BarStrip.Height : -BarStrip.Height);
         // flip the arrow, down = can open, up = can fold
-        FoldArrow.RenderTransform = new ScaleTransform(1, _barOpen ? -1 : 1);
+        FoldArrow.RenderTransform = new ScaleTransform(1, open ? -1 : 1);
     }
 
     private bool _liftedForStrip;
@@ -435,6 +466,8 @@ public partial class OverlayWindow : Window
         _closed = true;
         _hitTimer?.Stop();
         _hitTimer = null;
+        _foldTimer?.Stop();
+        _foldTimer = null;
         _offsetHold?.Dispose();
         _offsetHold = null;
         try
