@@ -21,6 +21,7 @@ Desktop lyrics overlay for Windows. Shows synced lyrics with Chinese translation
 ### Overlay
 
 - Floats on top, drag it anywhere. Clicks go through it when the mouse is not on the lyrics, so it doesn't block games
+- Hover only shows a small arrow, click it and the buttons slide out under the lyrics so they don't block the words. Folds back by itself after 3 s
 - Transparency from 40 to 100% in 設定, only the background goes see-through, the lyrics stay solid. Turn it down abit when gaming
 - 鎖 locks the current lyrics, so YouTube hover previews or mix titles don't swap the song
 - Fullscreen mode (F11)
@@ -39,7 +40,7 @@ Two looks, pick in 設定 > 外觀: 經典 (the dark one) or 萃香. The overlay
 
 ## Install
 
-Download `DesktopLyric-1.4.0-win-x64.zip` from [Releases](https://github.com/Epi-Lo/desktop-lyric/releases), unzip, and keep `DesktopLyric.exe` next to the `Fonts` folder. No install needed.
+Download `DesktopLyric-1.5.0-win-x64.zip` from [Releases](https://github.com/Epi-Lo/desktop-lyric/releases), unzip, and keep `DesktopLyric.exe` next to the `Fonts` folder. No install needed.
 
 Or build from source:
 
