@@ -1087,7 +1087,8 @@ public class LyricsService
         return total > 0 && (double)cjk / total > 0.3;
     }
 
-    private static readonly Regex LrcRegex = new(@"\[(\d+):(\d+)\.(\d{2,3})\](.*)");
+    // old songs and downloaded .lrc sometimes pack repeated chorus stamps on one line
+    private static readonly Regex LrcRegex = new(@"\[(\d+):(\d+)\.(\d{2,3})\]");
     private static readonly Regex TitleCleanRegex = new(@"\s*[\(\[（].*?[\)\]）]\s*$");
 
     private static string CleanTitle(string title)
@@ -1101,15 +1102,19 @@ public class LyricsService
         var lines = new List<LrcLine>();
         foreach (var line in raw.Split('\n'))
         {
-            var m = LrcRegex.Match(line);
-            if (m.Success)
+            var matches = LrcRegex.Matches(line);
+            if (matches.Count == 0) continue;
+
+            var last = matches[^1];
+            var text = line[(last.Index + last.Length)..].Trim();
+            if (IsLrcJunk(text)) continue;
+
+            foreach (Match m in matches)
             {
                 var min = int.Parse(m.Groups[1].Value);
                 var sec = int.Parse(m.Groups[2].Value);
                 var msRaw = m.Groups[3].Value;
                 var ms = msRaw.Length == 2 ? int.Parse(msRaw) * 10 : int.Parse(msRaw);
-                var text = m.Groups[4].Value.Trim();
-                if (IsLrcJunk(text)) continue;
                 var time = TimeSpan.FromMinutes(min) + TimeSpan.FromSeconds(sec) + TimeSpan.FromMilliseconds(ms);
                 lines.Add(new LrcLine(time, text));
             }
@@ -1467,7 +1472,7 @@ public class LyricsService
             }
             var m = LrcRegex.Match(line);
             if (!m.Success) continue;
-            var text = m.Groups[4].Value.Trim();
+            var text = line[(m.Index + m.Length)..].Trim();
             if (string.IsNullOrWhiteSpace(text) || IsLrcJunk(text)) continue;
             var min = int.Parse(m.Groups[1].Value);
             var sec = int.Parse(m.Groups[2].Value);

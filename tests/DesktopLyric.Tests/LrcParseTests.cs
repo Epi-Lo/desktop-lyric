@@ -116,6 +116,23 @@ public class LrcParseTests
     }
 
     [Fact]
+    public void expands_multi_timestamp_chorus_lines()
+    {
+        // old netease / downloaded lrc often pack repeated chorus on one line
+        var lrc = "[00:45.10][01:52.30]Tonight we fly\n[01:10.00]bridge line";
+        var lines = LyricsService.ParseLrc(lrc);
+
+        Assert.Equal(3, lines.Count);
+        Assert.Equal(TimeSpan.FromMilliseconds(45100), lines[0].Time);
+        Assert.Equal("Tonight we fly", lines[0].Text);
+        Assert.Equal(TimeSpan.FromMilliseconds(70000), lines[1].Time);
+        Assert.Equal("bridge line", lines[1].Text);
+        Assert.Equal(TimeSpan.FromMilliseconds(112300), lines[2].Time);
+        Assert.Equal("Tonight we fly", lines[2].Text);
+        Assert.NotSame(lines[0], lines[2]);
+    }
+
+    [Fact]
     public void keeps_empty_timestamps_as_gap_markers()
     {
         var lrc = "[ti:Song Title]\n[ar:Artist]\n[00:05.00]\n[00:10.00]actual lyric\n[00:15.00]  ";
