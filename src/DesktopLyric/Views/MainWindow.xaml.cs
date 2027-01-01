@@ -1071,17 +1071,15 @@ public partial class MainWindow : Window
             return _karaokeWords;
         _karaokeLineIdx = idx;
         _karaokeSrc = src;
-        _karaokeWords = ToDisplay(src);
+        _karaokeWords = ToDisplay(src, lines[idx].Text);
         return _karaokeWords;
     }
 
-    private List<KaraokeWordTiming>? ToDisplay(List<KaraokeWordTiming>? words)
+    // the line goes in as context, see S2TConverter.ConvertWords
+    private List<KaraokeWordTiming>? ToDisplay(List<KaraokeWordTiming>? words, string? lineText)
     {
         if (words == null || words.Count == 0 || !_settings.ForceTraditional) return words;
-        var converted = new List<KaraokeWordTiming>(words.Count);
-        foreach (var w in words)
-            converted.Add(w with { Text = S2TConverter.Convert(w.Text) });
-        return converted;
+        return S2TConverter.ConvertWords(words, lineText);
     }
 
     private TimeSpan? GetTrackDuration() => _trackDuration;

@@ -16,16 +16,73 @@ public static class S2TConverter
 {
     private const uint LCMAP_TRADITIONAL_CHINESE = 0x04000000;
 
-    public static string Convert(string input)
+    public static string Convert(string input) => Convert(input, track: false, out _);
+
+    /// <summary>
+    /// Karaoke words of one line, converted with the whole line as context.
+    /// A kanji-only word cut from a Japanese line (君の声 -> 君 | の | 声) must not
+    /// be read as Simplified, same as the line itself. And a phrase that YRC
+    /// split over two words (头发 -> 头 | 发) only converts as a whole, so the
+    /// words are joined, converted once and the result cut back at the word
+    /// starts. Start/duration are carried over unchanged.
+    /// </summary>
+    public static List<KaraokeWordTiming>? ConvertWords(List<KaraokeWordTiming>? words, string? lineText)
     {
+        if (words is null || words.Count == 0) return words;
+        var line = string.Concat(words.Select(w => w.Text ?? ""));
+        // same rule as LyricFonts.TypefaceFor: the words belong to a Japanese line
+        if (LyricFonts.HasKana(line) || LyricFonts.HasKana(lineText)) return words;
+
+        var converted = Convert(line, track: true, out var bounds);
+        if (converted == line) return words;
+
+        var result = new List<KaraokeWordTiming>(words.Count);
+        var start = 0;
+        foreach (var w in words)
+        {
+            var end = start + (w.Text ?? "").Length;
+            string text;
+            if (bounds != null)
+                text = converted[bounds[start]..bounds[end]];
+            else if (converted.Length == line.Length)
+                text = converted[start..end];
+            else
+                text = Convert(w.Text ?? "");
+            result.Add(w with { Text = text });
+            start = end;
+        }
+        return result;
+    }
+
+    /// <summary>
+    /// With track on, bounds gets the output offset of every input position
+    /// (input.Length + 1 entries) while the dictionary tables do the conversion.
+    /// </summary>
+    private static string Convert(string input, bool track, out int[]? bounds)
+    {
+        bounds = null;
         if (string.IsNullOrEmpty(input)) return input;
         if (LyricFonts.HasKana(input)) return input;
 
         var (st, hk) = Tables.Value;
         if (st.Map.Count == 0) return LcMap(input);
 
-        var trad = Apply(input, st);
-        return hk.Map.Count == 0 ? trad : Apply(trad, hk);
+        if (!track)
+            return hk.Map.Count == 0 ? Apply(input, st, null) : Apply(Apply(input, st, null), hk, null);
+
+        var afterSt = new int[input.Length + 1];
+        var trad = Apply(input, st, afterSt);
+        if (hk.Map.Count == 0)
+        {
+            bounds = afterSt;
+            return trad;
+        }
+        var afterHk = new int[trad.Length + 1];
+        var result = Apply(trad, hk, afterHk);
+        bounds = new int[input.Length + 1];
+        for (var i = 0; i < bounds.Length; i++)
+            bounds[i] = afterHk[afterSt[i]];
+        return result;
     }
 
     private readonly record struct Table(
@@ -87,11 +144,18 @@ public static class S2TConverter
         return new Table(map.ToFrozenDictionary(StringComparer.Ordinal), maxLen, starters);
     }
 
-    private static string Apply(string input, Table table)
+    /// <summary>
+    /// When bounds is given it must be input.Length + 1 long; it gets the output
+    /// offset of every input position, so the output can be cut back into the
+    /// pieces the input was made of.
+    /// </summary>
+    private static string Apply(string input, Table table, int[]? bounds)
     {
         var sb = new StringBuilder(input.Length);
         for (int i = 0; i < input.Length;)
         {
+            if (bounds != null) bounds[i] = sb.Length;
+            var take = 1;
             if (!table.Starters.Contains(input[i]))
             {
                 sb.Append(input[i]);
@@ -101,7 +165,6 @@ public static class S2TConverter
 
             var max = Math.Min(table.MaxLen, input.Length - i);
             string? mapped = null;
-            var take = 1;
             for (int len = max; len >= 1; len--)
             {
                 if (table.Map.TryGetValue(input.Substring(i, len), out var value))
@@ -114,8 +177,14 @@ public static class S2TConverter
 
             if (mapped != null) sb.Append(mapped);
             else sb.Append(input[i]);
+            // positions inside a matched phrase share its output. Every entry in
+            // the dictionaries is the same length as its key, so this is exact.
+            if (bounds != null && mapped != null)
+                for (var k = 1; k < take; k++)
+                    bounds[i + k] = bounds[i] + k * mapped.Length / take;
             i += take;
         }
+        if (bounds != null) bounds[input.Length] = sb.Length;
         return sb.ToString();
     }
 

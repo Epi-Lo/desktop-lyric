@@ -179,4 +179,58 @@ public class S2TConverterTests
         Assert.Equal("黃昏", S2TConverter.Convert("黄昏"));
         Assert.Equal("け", S2TConverter.Convert("け"));
     }
+
+    [Fact]
+    public void karaoke_words_on_japanese_line_keep_the_kanji()
+    {
+        List<KaraokeWordTiming> words =
+        [
+            new(0, 240, "君"), new(240, 120, "の"), new(360, 300, "声"),
+            new(660, 300, "が"), new(960, 400, "聞こえる"),
+        ];
+
+        var result = S2TConverter.ConvertWords(words, "君の声が聞こえる");
+
+        Assert.Equal(new[] { "君", "の", "声", "が", "聞こえる" }, result!.Select(w => w.Text));
+        Assert.Equal(words, result);
+    }
+
+    [Fact]
+    public void karaoke_words_convert_phrase_split_over_words()
+    {
+        // whole line gives 頭髮, word by word it used to be 頭 + 發
+        List<KaraokeWordTiming> words = [new(0, 400, "头"), new(400, 400, "发")];
+
+        var result = S2TConverter.ConvertWords(words, "头发");
+
+        Assert.Equal(new[] { "頭", "髮" }, result!.Select(w => w.Text));
+        Assert.Equal(S2TConverter.Convert("头发"), string.Concat(result!.Select(w => w.Text)));
+        Assert.Equal(new[] { (0, 400), (400, 400) }, result!.Select(w => (w.StartMs, w.DurationMs)));
+    }
+
+    [Fact]
+    public void karaoke_words_keep_timing_and_untouched_words()
+    {
+        List<KaraokeWordTiming> words =
+        [
+            new(0, 300, "Oh"), new(300, 200, ""), new(500, 500, "爱"),
+            new(1000, 300, "你"), new(1300, 700, "!"),
+        ];
+
+        var result = S2TConverter.ConvertWords(words, "Oh 爱你!");
+
+        Assert.Equal(new[] { "Oh", "", "愛", "你", "!" }, result!.Select(w => w.Text));
+        Assert.Equal(words.Select(w => (w.StartMs, w.DurationMs)), result!.Select(w => (w.StartMs, w.DurationMs)));
+        Assert.Equal(words.Count, result!.Count);
+    }
+
+    [Fact]
+    public void karaoke_words_with_nothing_to_convert_are_returned_as_is()
+    {
+        List<KaraokeWordTiming> words = [new(0, 500, "Stay"), new(500, 500, "with")];
+
+        Assert.Same(words, S2TConverter.ConvertWords(words, "Stay with me"));
+        Assert.Null(S2TConverter.ConvertWords(null, "Stay with me"));
+        Assert.Empty(S2TConverter.ConvertWords([], "我爱你")!);
+    }
 }
